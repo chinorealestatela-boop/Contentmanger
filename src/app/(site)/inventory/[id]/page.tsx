@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, CalendarCheck, MessageCircleHeart, ShieldCheck, Landmark } from "lucide-react";
+import { ChevronLeft, CalendarCheck, MessageCircleHeart, ShieldCheck } from "lucide-react";
 import { getPublicVehicle } from "@/lib/queries/publicInventory";
 import { getDealershipProfile } from "@/lib/dealership";
 import { siteTitle } from "@/lib/brand";
@@ -8,6 +8,7 @@ import { VehicleGallery } from "@/components/inventory/VehicleGallery";
 import { PaymentEstimator } from "@/components/inventory/PaymentEstimator";
 import { VehicleInquiryForm } from "@/components/inventory/VehicleInquiryForm";
 import { StickyBookBar } from "@/components/inventory/StickyBookBar";
+import { FinancingApplyButton } from "@/components/inventory/FinancingApplyButton";
 import { formatCurrency } from "@/lib/format";
 import { estimateMonthlyPayment } from "@/lib/utils";
 import { optionLabel, BODY_STYLES } from "@/lib/constants";
@@ -89,9 +90,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
             <a href="#interested" className="btn btn-secondary justify-center py-2.5">
               <ShieldCheck size={15} /> Check Availability
             </a>
-            <a href="https://www.hnhautosales.com/apply-online/" target="_blank" rel="noopener noreferrer" className="btn btn-secondary justify-center py-2.5 sm:col-span-2">
-              <Landmark size={15} /> Apply for Financing
-            </a>
+            <FinancingApplyButton vehicleId={vehicle.id} vehicleLabel={title} className="btn btn-secondary justify-center py-2.5 sm:col-span-2" />
           </div>
         </div>
       </div>

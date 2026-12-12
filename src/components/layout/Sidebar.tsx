@@ -22,6 +22,7 @@ import {
   Inbox,
   DollarSign,
   Trophy,
+  Landmark,
   type LucideIcon,
 } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/nav";
@@ -46,6 +47,7 @@ const ICONS: Record<string, LucideIcon> = {
   Inbox,
   DollarSign,
   Trophy,
+  Landmark,
 };
 
 export function Sidebar({ onNavigate, onOpenAssistant }: { onNavigate?: () => void; onOpenAssistant?: () => void }) {

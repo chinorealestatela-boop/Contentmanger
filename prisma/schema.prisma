@@ -67,6 +67,7 @@ model User {
   paymentsMarkedPaid  Payment[]            @relation("PaymentPaidBy")
   referralsCreated    Referral[]           @relation("ReferralCreatedBy")
   documentsUploaded   CustomerDocument[]   @relation("DocumentUploadedBy")
+  financingApplicationsReviewed FinancingApplication[] @relation("FinancingApplicationReviewedBy")
 }
 
 // One row per browser/device the user has enabled push notifications on
@@ -168,6 +169,7 @@ model Customer {
   referralsMade       Referral[]           @relation("ReferralsMade")
   referredByRecord    Referral?            @relation("ReferredCustomer")
   documents           CustomerDocument[]
+  financingApplications FinancingApplication[]
 
   @@index([lastName, firstName])
 }
@@ -288,6 +290,7 @@ model Lead {
   paymentPlans        PaymentPlan[]
   payments            Payment[]
   documents           CustomerDocument[]
+  financingApplications FinancingApplication[]
 
   @@index([assigneeId, status])
   @@index([temperature])
@@ -730,6 +733,49 @@ model CustomerDocument {
   createdAt DateTime @default(now())
 
   @@index([customerId])
+}
+
+// Tracks a customer who clicked the public "Apply for Financing" link and
+// submitted their phone number before being redirected off-site to H&H's
+// own application page. There is no live integration with H&H or
+// DealerCenter today (both verified absent from this codebase before
+// building this) — matching happens only against this CRM's own
+// Customer/Lead records by phone number, and a match never changes who a
+// customer is already assigned to; it only links this record to the
+// existing customer/lead for visibility, so staff can see who the
+// customer already belongs to instead of losing track of them. Ambiguous
+// or missing matches are left for a person to resolve by hand (see
+// src/lib/actions/financingApplications.ts) — never guessed.
+model FinancingApplication {
+  id String @id @default(cuid())
+
+  phone           String // as entered by the customer
+  normalizedPhone String? // E.164, when it parsed as a valid US/CA number
+
+  vehicleId    String? // plain id, no FK — purely a label snapshot, survives the vehicle being deleted/resold
+  vehicleLabel String?
+
+  // PHONE_CAPTURED (just submitted, not yet matched) | MATCHED (linked to
+  // exactly one existing customer) | NEEDS_REVIEW (more than one customer
+  // shares this phone number) | UNMATCHED (no existing customer found)
+  status String @default("PHONE_CAPTURED")
+
+  matchedCustomerId String?
+  matchedCustomer   Customer? @relation(fields: [matchedCustomerId], references: [id], onDelete: SetNull)
+  matchedLeadId     String?
+  matchedLead       Lead?     @relation(fields: [matchedLeadId], references: [id], onDelete: SetNull)
+  matchNote         String? // why it was flagged, or how a person resolved it
+
+  reviewedById String?
+  reviewedBy   User?     @relation("FinancingApplicationReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([normalizedPhone])
+  @@index([status])
+  @@index([createdAt])
 }
 
 // ─────────────────────────────────────────────────────────────────────────
