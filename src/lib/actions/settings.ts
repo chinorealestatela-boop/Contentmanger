@@ -282,6 +282,24 @@ export async function ensureDefaultPermissionsShape(roleName: string): Promise<P
   return DEFAULT_PERMISSIONS[roleName] ?? DEFAULT_PERMISSIONS.SALESPERSON;
 }
 
+/** Lazily creates the Finance Manager role the first time the Roles &
+ * Permissions page is viewed — same idempotent ensure-on-read pattern as
+ * e.g. ensureDefaultTemplatesSeeded() in src/lib/payments/templates.ts —
+ * so a database that predates the Finance & Funding Tracker gets the new
+ * role without a separate migration step. */
+export async function ensureFinanceManagerRole() {
+  const existing = await prisma.role.findUnique({ where: { name: "FINANCE_MANAGER" } });
+  if (existing) return;
+  await prisma.role.create({
+    data: {
+      name: "FINANCE_MANAGER",
+      label: "Finance Manager",
+      description: "Manages deal financing, lenders, stipulations, and funding status.",
+      permissions: JSON.stringify(DEFAULT_PERMISSIONS.FINANCE_MANAGER),
+    },
+  });
+}
+
 // ── Dealership settings ─────────────────────────────────────────────
 const dealershipSchema = z.object({
   name: z.string().min(1),

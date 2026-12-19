@@ -93,5 +93,5 @@ export async function getPermissions() {
   if (!session?.user) return null;
   const role = await prisma.role.findUnique({ where: { id: session.user.roleId } });
   if (!role) return null;
-  return { role: role.name, permissions: parsePermissions(role.permissions) };
+  return { role: role.name, permissions: parsePermissions(role.permissions, role.name) };
 }

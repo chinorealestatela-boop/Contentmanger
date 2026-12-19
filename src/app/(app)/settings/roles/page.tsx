@@ -3,11 +3,13 @@ import { requireScope } from "@/lib/queries/scope";
 import { prisma } from "@/lib/prisma";
 import { SettingsShell } from "@/components/settings/SettingsShell";
 import { RolePermissionsForm } from "@/components/settings/RolePermissionsForm";
+import { ensureFinanceManagerRole } from "@/lib/actions/settings";
 
 export default async function RolesSettingsPage() {
   const scope = await requireScope();
   if (scope.role !== "ADMIN") redirect("/settings");
 
+  await ensureFinanceManagerRole();
   const roles = await prisma.role.findMany({ orderBy: { name: "asc" } });
 
   return (

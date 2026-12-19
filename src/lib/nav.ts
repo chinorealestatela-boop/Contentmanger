@@ -14,6 +14,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Vehicles", href: "/vehicles", icon: "Car" },
   { label: "Payments", href: "/payments", icon: "DollarSign" },
   { label: "Financing Applications", href: "/financing-applications", icon: "Landmark" },
+  { label: "Finance & Funding Tracker", href: "/finance-tracker", icon: "Banknote" },
   { label: "Trade-Ins", href: "/trade-ins", icon: "ArrowLeftRight" },
   { label: "Communications", href: "/communications", icon: "MessageSquare" },
   { label: "Message Log", href: "/messages", icon: "Inbox" },

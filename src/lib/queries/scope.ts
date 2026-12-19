@@ -7,6 +7,7 @@ export type Scope = {
   userId: string;
   role: string;
   viewAll: boolean;
+  canManageFinance: boolean;
 };
 
 /** Prisma `where` fragment restricting Customer-owned records to what this
@@ -27,7 +28,7 @@ export async function requireScope(): Promise<Scope & { userName: string; roleId
   if (!session?.user) redirect("/login");
 
   const role = await prisma.role.findUnique({ where: { id: session.user.roleId } });
-  const perms = role ? parsePermissions(role.permissions) : null;
+  const perms = role ? parsePermissions(role.permissions, role.name) : null;
 
   return {
     userId: session.user.id,
@@ -35,6 +36,7 @@ export async function requireScope(): Promise<Scope & { userName: string; roleId
     roleId: session.user.roleId,
     userName: `${session.user.firstName} ${session.user.lastName}`,
     viewAll: perms?.viewAllCustomers ?? false,
+    canManageFinance: perms?.manageFinance ?? false,
   };
 }
 

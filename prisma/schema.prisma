@@ -49,25 +49,26 @@ model User {
   updatedAt         DateTime  @updatedAt
   lastLoginAt       DateTime?
 
-  customers           Customer[]           @relation("CustomerOwner")
-  leads               Lead[]               @relation("LeadAssignee")
-  tasks               Task[]               @relation("TaskAssignee")
-  appointments        Appointment[]        @relation("AppointmentSalesperson")
-  testDrives          TestDrive[]          @relation("TestDriveSalesperson")
-  activities          Activity[]           @relation("ActivityActor")
-  communications      Communication[]      @relation("CommunicationActor")
-  notes               Note[]               @relation("NoteAuthor")
-  sales               Sale[]               @relation("SaleSalesperson")
-  notifications       Notification[]
-  resetTokens         PasswordResetToken[]
-  sessions            Session[]
-  followUps           FollowUp[]           @relation("FollowUpAssignee")
-  pushSubscriptions   PushSubscription[]
-  paymentPlansCreated PaymentPlan[]        @relation("PaymentPlanCreatedBy")
-  paymentsMarkedPaid  Payment[]            @relation("PaymentPaidBy")
-  referralsCreated    Referral[]           @relation("ReferralCreatedBy")
-  documentsUploaded   CustomerDocument[]   @relation("DocumentUploadedBy")
+  customers                     Customer[]             @relation("CustomerOwner")
+  leads                         Lead[]                 @relation("LeadAssignee")
+  tasks                         Task[]                 @relation("TaskAssignee")
+  appointments                  Appointment[]          @relation("AppointmentSalesperson")
+  testDrives                    TestDrive[]            @relation("TestDriveSalesperson")
+  activities                    Activity[]             @relation("ActivityActor")
+  communications                Communication[]        @relation("CommunicationActor")
+  notes                         Note[]                 @relation("NoteAuthor")
+  sales                         Sale[]                 @relation("SaleSalesperson")
+  notifications                 Notification[]
+  resetTokens                   PasswordResetToken[]
+  sessions                      Session[]
+  followUps                     FollowUp[]             @relation("FollowUpAssignee")
+  pushSubscriptions             PushSubscription[]
+  paymentPlansCreated           PaymentPlan[]          @relation("PaymentPlanCreatedBy")
+  paymentsMarkedPaid            Payment[]              @relation("PaymentPaidBy")
+  referralsCreated              Referral[]             @relation("ReferralCreatedBy")
+  documentsUploaded             CustomerDocument[]     @relation("DocumentUploadedBy")
   financingApplicationsReviewed FinancingApplication[] @relation("FinancingApplicationReviewedBy")
+  dealsAsFinanceManager         Sale[]                 @relation("SaleFinanceManager")
 }
 
 // One row per browser/device the user has enabled push notifications on
@@ -149,26 +150,26 @@ model Customer {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  leads               Lead[]
-  vehicleInterests    CustomerVehicle[]
-  tradeIns            TradeIn[]
-  appointments        Appointment[]
-  testDrives          TestDrive[]
-  tasks               Task[]
-  communications      Communication[]
-  notes               Note[]
-  offers              Offer[]
-  sales               Sale[]
-  activities          Activity[]
-  followUpEnrollments FollowUpEnrollment[]
-  followUps           FollowUp[]
-  smsMessages         SmsMessage[]
-  emailMessages       EmailMessage[]
-  paymentPlans        PaymentPlan[]
-  payments            Payment[]
-  referralsMade       Referral[]           @relation("ReferralsMade")
-  referredByRecord    Referral?            @relation("ReferredCustomer")
-  documents           CustomerDocument[]
+  leads                 Lead[]
+  vehicleInterests      CustomerVehicle[]
+  tradeIns              TradeIn[]
+  appointments          Appointment[]
+  testDrives            TestDrive[]
+  tasks                 Task[]
+  communications        Communication[]
+  notes                 Note[]
+  offers                Offer[]
+  sales                 Sale[]
+  activities            Activity[]
+  followUpEnrollments   FollowUpEnrollment[]
+  followUps             FollowUp[]
+  smsMessages           SmsMessage[]
+  emailMessages         EmailMessage[]
+  paymentPlans          PaymentPlan[]
+  payments              Payment[]
+  referralsMade         Referral[]             @relation("ReferralsMade")
+  referredByRecord      Referral?              @relation("ReferredCustomer")
+  documents             CustomerDocument[]
   financingApplications FinancingApplication[]
 
   @@index([lastName, firstName])
@@ -279,17 +280,17 @@ model Lead {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  vehicleInterests    CustomerVehicle[]
-  tasks               Task[]
-  activities          Activity[]
-  scoreEvents         LeadScoreEvent[]
-  followUpEnrollments FollowUpEnrollment[]
-  sales               Sale[]
-  followUps           FollowUp[]
-  appointments        Appointment[]
-  paymentPlans        PaymentPlan[]
-  payments            Payment[]
-  documents           CustomerDocument[]
+  vehicleInterests      CustomerVehicle[]
+  tasks                 Task[]
+  activities            Activity[]
+  scoreEvents           LeadScoreEvent[]
+  followUpEnrollments   FollowUpEnrollment[]
+  sales                 Sale[]
+  followUps             FollowUp[]
+  appointments          Appointment[]
+  paymentPlans          PaymentPlan[]
+  payments              Payment[]
+  documents             CustomerDocument[]
   financingApplications FinancingApplication[]
 
   @@index([assigneeId, status])
@@ -990,6 +991,122 @@ model Sale {
 
   notes     String?
   createdAt DateTime @default(now())
+  // @default(now()) alongside @updatedAt so adding this column to a table
+  // that already has rows (production's real sales) backfills a valid
+  // value instead of requiring a destructive reset.
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // ── Finance & Funding Tracker (F&I) ─────────────────────────────────────
+  // One Sale already is one deal (one vehicle, one customer) — these fields
+  // extend it rather than introducing a parallel "Deal" entity. dealNumber
+  // is staff-entered (no live DealerCenter API exists to pull it).
+  dealNumber String?
+
+  financeManagerId String?
+  financeManager   User?   @relation("SaleFinanceManager", fields: [financeManagerId], references: [id], onDelete: SetNull)
+
+  // Never guessed — null shows as "Lender Not Assigned" until a person
+  // assigns one (see src/lib/actions/finance.ts).
+  lenderId String?
+  lender   Lender? @relation(fields: [lenderId], references: [id], onDelete: SetNull)
+
+  // Three INDEPENDENT tracking dimensions instead of one flat status list,
+  // so a deal can correctly be "Approved" + "Booked" + "Funding Pending"
+  // at the same time — a single enum can't represent that combination.
+  // Every value from the original 14-status spec is preserved, just split
+  // across these three fields (see the Finance & Funding Tracker feature).
+  dealStatus String @default("APPLICATION_RECEIVED")
+  // APPLICATION_RECEIVED | SUBMITTED_TO_BANK | PENDING_APPROVAL | APPROVED |
+  // CONTRACT_SIGNED | AWAITING_STIPULATIONS | MISSING_DOCUMENTS | CANCELLED
+
+  isBooked Boolean   @default(false)
+  bookedAt DateTime?
+
+  fundingStatus String @default("NOT_SUBMITTED")
+  // NOT_SUBMITTED | SUBMITTED_FOR_FUNDING | FUNDING_PENDING |
+  // PARTIALLY_FUNDED | FULLY_FUNDED | FUNDING_REJECTED
+
+  // Loan numbers — all staff-entered, never computed from a live bank feed.
+  approvedAmount        Float?
+  contractAmount        Float?
+  amountFinanced        Float?
+  financeDownPayment    Float?
+  interestRate          Float?
+  loanTermMonths        Int?
+  expectedFundingAmount Float?
+  actualFundedAmount    Float?
+
+  submittedToLenderAt DateTime?
+  approvedByLenderAt  DateTime?
+  fundedAt            DateTime?
+
+  lenderConditionsNotes String?
+
+  stipulations Stipulation[]
+
+  @@index([dealStatus])
+  @@index([fundingStatus])
+  @@index([lenderId])
+  @@index([financeManagerId])
+}
+
+// Reusable directory of banks/lenders/credit unions a deal can be assigned
+// to — never auto-created from a guess, only ever added by a person (see
+// Phase 5: "Do not automatically guess which bank financed a customer").
+model Lender {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  contactName String?
+  phone       String?
+  email       String?
+  website     String?
+  notes       String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sales Sale[]
+}
+
+// Shared, editable catalog of stipulation/document types (proof of income,
+// pay stubs, ...) — one list reused across every deal regardless of
+// lender, not a per-lender list (see the Finance & Funding Tracker
+// feature decision). A finance manager can still type a one-off custom
+// stipulation on a deal without it existing here first.
+model StipulationTemplate {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// One row per document a lender needs before funding a specific deal.
+// outstanding is a convenience flag recomputed on every update — true
+// until the document has been received, verified, AND accepted by the
+// lender — so the checklist's "still outstanding" view never needs to
+// re-derive that logic in multiple places.
+model Stipulation {
+  id     String @id @default(cuid())
+  saleId String
+  sale   Sale   @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  name String // from StipulationTemplate, or a one-off custom name
+
+  requestedAt         DateTime?
+  receivedAt          DateTime?
+  verifiedAt          DateTime?
+  submittedToLenderAt DateTime?
+  lenderAccepted      Boolean? // null = bank hasn't responded yet
+
+  outstanding Boolean @default(true)
+  notes       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([saleId])
+  @@index([outstanding])
 }
 
 // ─────────────────────────────────────────────────────────────────────────

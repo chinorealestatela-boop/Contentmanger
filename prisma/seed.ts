@@ -49,6 +49,7 @@ async function main() {
   // ── Roles ────────────────────────────────────────────────────────────
   const roleDefs = [
     { name: "SALESPERSON", label: "Salesperson", description: "Manages assigned customers and leads." },
+    { name: "FINANCE_MANAGER", label: "Finance Manager", description: "Manages deal financing, lenders, stipulations, and funding status." },
     { name: "MANAGER", label: "Sales Manager", description: "Views team performance and leads." },
     { name: "ADMIN", label: "Administrator", description: "Manages the entire system." },
   ];

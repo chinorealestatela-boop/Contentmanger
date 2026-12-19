@@ -11,11 +11,12 @@ const BOOL_FIELDS: { key: keyof Permissions; label: string }[] = [
   { key: "manageUsers", label: "Manage users & roles" },
   { key: "manageSettings", label: "Manage settings (stages, sources, automations)" },
   { key: "manageInventory", label: "Manage vehicle inventory" },
+  { key: "manageFinance", label: "Manage Finance & Funding Tracker (lenders, deal status, stipulations)" },
 ];
 
-export function RolePermissionsForm({ role }: { role: { id: string; label: string; permissions: string } }) {
+export function RolePermissionsForm({ role }: { role: { id: string; name: string; label: string; permissions: string } }) {
   const [pending, startTransition] = useTransition();
-  const perms = parsePermissions(role.permissions);
+  const perms = parsePermissions(role.permissions, role.name);
 
   function update(next: Permissions) {
     startTransition(() => updateRolePermissions(role.id, next));
