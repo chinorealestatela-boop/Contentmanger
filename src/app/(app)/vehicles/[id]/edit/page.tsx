@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { VehicleForm } from "@/components/vehicles/VehicleForm";
 
 export default async function EditVehiclePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await requireScope();
+  blockFinanceManagerFromSales(await requireScope());
   const vehicle = await prisma.vehicle.findUnique({ where: { id } });
   if (!vehicle) notFound();
 

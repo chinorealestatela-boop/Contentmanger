@@ -4,16 +4,21 @@ import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function GlobalSearchBar({ className }: { className?: string }) {
+export function GlobalSearchBar({ className, role }: { className?: string; role?: string }) {
   const router = useRouter();
   const [q, setQ] = useState("");
+  // Finance Manager's /search is blocked server-side (it spans unsold
+  // leads/prospects) — send them to the Sold Deals search instead, so the
+  // header box still does something useful rather than just bouncing them.
+  const isFinance = role === "FINANCE_MANAGER";
 
   return (
     <form
       className={className}
       onSubmit={(e) => {
         e.preventDefault();
-        if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
+        if (!q.trim()) return;
+        router.push(isFinance ? `/finance-tracker/deals?q=${encodeURIComponent(q.trim())}` : `/search?q=${encodeURIComponent(q.trim())}`);
       }}
     >
       <div className="relative">
@@ -22,7 +27,7 @@ export function GlobalSearchBar({ className }: { className?: string }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           type="search"
-          placeholder="Search customers, phone, VIN, stock #…"
+          placeholder={isFinance ? "Search sold deals, phone, VIN, stock #…" : "Search customers, phone, VIN, stock #…"}
           className="input pl-9"
         />
       </div>

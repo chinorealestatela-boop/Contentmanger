@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Mail, Phone, MessageSquare, MapPin, Clock } from "lucide-react";
-import { requireScope, listTeamUsers, customerScopeWhere } from "@/lib/queries/scope";
+import { requireScope, listTeamUsers, customerScopeWhere, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { getCustomerProfile } from "@/lib/queries/customers";
 import { ensureFollowUpsFresh } from "@/lib/queries/followups";
 import { prisma } from "@/lib/prisma";
@@ -30,6 +30,7 @@ import {
 export default async function CustomerProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope); // Finance Manager's equivalent is the deal file at /finance-tracker/[saleId]
   await ensureFollowUpsFresh();
   const customer = await getCustomerProfile(id, scope);
   if (!customer) notFound();

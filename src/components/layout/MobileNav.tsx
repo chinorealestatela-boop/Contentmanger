@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, CalendarClock, CheckSquare, Users, Menu, type LucideIcon } from "lucide-react";
-import { MOBILE_NAV_ITEMS } from "@/lib/nav";
+import { LayoutDashboard, CalendarClock, CheckSquare, Users, Menu, Trophy, Banknote, AlertTriangle, type LucideIcon } from "lucide-react";
+import { mobileNavItemsForRole } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<string, LucideIcon> = { LayoutDashboard, CalendarClock, CheckSquare, Users, Menu };
+const ICONS: Record<string, LucideIcon> = { LayoutDashboard, CalendarClock, CheckSquare, Users, Menu, Trophy, Banknote, AlertTriangle };
 
-export function MobileNav({ onMore }: { onMore: () => void }) {
+export function MobileNav({ role, onMore }: { role: string; onMore: () => void }) {
   const pathname = usePathname();
+  const items = mobileNavItemsForRole(role);
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-30 flex border-t border-[var(--border)] bg-[var(--bg-elevated)] pb-[env(safe-area-inset-bottom)] lg:hidden">
-      {MOBILE_NAV_ITEMS.map((item) => {
+      {items.map((item) => {
         const Icon = ICONS[item.icon];
         const active = pathname === item.href;
         if (item.href === "/more") {

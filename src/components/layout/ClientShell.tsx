@@ -24,13 +24,13 @@ export function ClientShell({
   return (
     <div className="flex h-screen overflow-hidden">
       <aside className="hidden w-64 shrink-0 lg:block">
-        <Sidebar onOpenAssistant={() => setAssistantOpen(true)} />
+        <Sidebar role={user.role} onOpenAssistant={() => setAssistantOpen(true)} />
       </aside>
 
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="w-72 shrink-0">
-            <Sidebar onNavigate={() => setDrawerOpen(false)} onOpenAssistant={() => { setAssistantOpen(true); setDrawerOpen(false); }} />
+            <Sidebar role={user.role} onNavigate={() => setDrawerOpen(false)} onOpenAssistant={() => { setAssistantOpen(true); setDrawerOpen(false); }} />
           </div>
           <button aria-label="Close menu" className="flex-1 bg-black/30" onClick={() => setDrawerOpen(false)}>
             <X className="m-4 text-white" size={20} />
@@ -44,7 +44,7 @@ export function ClientShell({
             <Menu size={20} />
           </button>
           <div className="min-w-0 flex-1 sm:max-w-md">
-            <GlobalSearchBar />
+            <GlobalSearchBar role={user.role} />
           </div>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
             <NotificationBell initial={notifications} />
@@ -56,7 +56,7 @@ export function ClientShell({
         <main className="flex-1 overflow-y-auto pb-20 lg:pb-0">{children}</main>
       </div>
 
-      <MobileNav onMore={() => setDrawerOpen(true)} />
+      <MobileNav role={user.role} onMore={() => setDrawerOpen(true)} />
       <AssistantPanel open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </div>
   );

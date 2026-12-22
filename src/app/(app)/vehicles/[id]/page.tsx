@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Car, Pencil } from "lucide-react";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { getVehicleDetail } from "@/lib/queries/vehicles";
 import { SectionCard, EmptyRow } from "@/components/ui/SectionCard";
 import { Badge } from "@/components/ui/Badge";
@@ -11,7 +11,7 @@ import { optionLabel, VEHICLE_CONDITIONS, APPOINTMENT_STATUSES } from "@/lib/con
 
 export default async function VehicleDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await requireScope();
+  blockFinanceManagerFromSales(await requireScope());
   const vehicle = await getVehicleDetail(id);
   if (!vehicle) notFound();
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { getReactivationCandidates } from "@/lib/queries/lostReactivation";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
@@ -12,6 +12,7 @@ export default async function ReactivationPage({ searchParams }: { searchParams:
   const sp = await searchParams;
   const days = sp.days ? Number(sp.days) : 30;
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const { lost, stale } = await getReactivationCandidates(scope, days);
 
   return (

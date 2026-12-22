@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MessageSquare, Mail } from "lucide-react";
-import { requireScope, customerScopeWhere } from "@/lib/queries/scope";
+import { requireScope, customerScopeWhere, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { prisma } from "@/lib/prisma";
 import { ColorPill } from "@/components/ui/Badge";
 import { formatTimeAgo } from "@/lib/format";
@@ -11,6 +11,7 @@ import { RetryMessageButton } from "@/components/messages/RetryMessageButton";
 export default async function MessageLogPage({ searchParams }: { searchParams: Promise<{ channel?: string }> }) {
   const sp = await searchParams;
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const channel = sp.channel === "email" ? "email" : sp.channel === "sms" ? "sms" : "all";
 
   const [sms, email] = await Promise.all([

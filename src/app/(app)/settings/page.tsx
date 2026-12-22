@@ -6,16 +6,23 @@ import { SettingsShell } from "@/components/settings/SettingsShell";
 export default async function SettingsIndexPage() {
   const scope = await requireScope();
   const isAdmin = scope.role === "ADMIN";
+  // Finance Manager gets a separate experience — these sales-pipeline
+  // configuration links would otherwise point at pages that redirect
+  // them away (see blockFinanceManagerFromSales), so they're left off
+  // rather than showing dead-end cards.
+  const isFinance = scope.role === "FINANCE_MANAGER";
 
   const cards = [
     { href: "/settings/profile", icon: User, label: "My Profile", desc: "Name, title, contact info." },
     { href: "/settings/password", icon: Lock, label: "Password", desc: "Change your password." },
     { href: "/settings/notifications", icon: Bell, label: "Notifications", desc: "Choose what you get notified about." },
-    { href: "/settings/pipeline-stages", icon: Workflow, label: "Sales Stages", desc: "Customize your pipeline." },
-    { href: "/settings/lead-sources", icon: Tag, label: "Lead Sources", desc: "Manage where leads come from." },
-    { href: "/settings/lost-reasons", icon: XCircle, label: "Lost Reasons", desc: "Manage lost lead reasons." },
-    { href: "/follow-up-sequences", icon: Repeat, label: "Follow-Up Sequences", desc: "Automated cadences." },
-    { href: "/automations", icon: Zap, label: "Automation Rules", desc: "Configure trigger-based automations." },
+    ...(isFinance ? [] : [
+      { href: "/settings/pipeline-stages", icon: Workflow, label: "Sales Stages", desc: "Customize your pipeline." },
+      { href: "/settings/lead-sources", icon: Tag, label: "Lead Sources", desc: "Manage where leads come from." },
+      { href: "/settings/lost-reasons", icon: XCircle, label: "Lost Reasons", desc: "Manage lost lead reasons." },
+      { href: "/follow-up-sequences", icon: Repeat, label: "Follow-Up Sequences", desc: "Automated cadences." },
+      { href: "/automations", icon: Zap, label: "Automation Rules", desc: "Configure trigger-based automations." },
+    ]),
     { href: "/settings/integrations", icon: Plug, label: "Integrations", desc: "Optional external connections." },
     ...(isAdmin ? [
       { href: "/settings/dealership", icon: Building2, label: "Dealership", desc: "Business profile settings." },

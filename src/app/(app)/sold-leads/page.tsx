@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DollarSign, AlertTriangle } from "lucide-react";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { listSoldLeads } from "@/lib/queries/soldLeads";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
@@ -11,6 +11,7 @@ export const metadata = { title: "Sold Customers | CRM" };
 
 export default async function SoldLeadsPage() {
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const leads = await listSoldLeads(scope);
 
   return (

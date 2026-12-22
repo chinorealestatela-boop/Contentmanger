@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Car, CalendarClock, Users, PhoneCall, DollarSign } from "lucide-react";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { globalSearch } from "@/lib/queries/search";
 import { CustomerRow } from "@/components/customers/CustomerRow";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -13,6 +13,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const q = sp.q ?? "";
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const results = q ? await globalSearch(scope, q) : { customers: [], vehicles: [], appointments: [], followUps: [], payments: [] };
   const totalResults = results.customers.length + results.vehicles.length + results.appointments.length + results.followUps.length + results.payments.length;
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { listVehicles, getInventoryStats } from "@/lib/queries/vehicles";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -12,6 +13,7 @@ export default async function VehiclesPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const sp = await searchParams;
+  blockFinanceManagerFromSales(await requireScope());
   const [{ vehicles, page, pageCount, total }, stats] = await Promise.all([
     listVehicles({ ...sp, page: sp.page ? Number(sp.page) : 1 }),
     getInventoryStats(),

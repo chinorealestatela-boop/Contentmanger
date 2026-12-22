@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Phone, MessageSquare, Mail, Voicemail, Users, MoreHorizontal, type LucideIcon } from "lucide-react";
-import { requireScope } from "@/lib/queries/scope";
-import { customerScopeWhere } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales, customerScopeWhere } from "@/lib/queries/scope";
 import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/Badge";
 import { formatTimeAgo } from "@/lib/format";
@@ -12,6 +11,7 @@ const ICONS: Record<string, LucideIcon> = { CALL: Phone, TEXT: MessageSquare, EM
 export default async function CommunicationsPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const sp = await searchParams;
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
 
   const communications = await prisma.communication.findMany({
     where: { customer: customerScopeWhere(scope), ...(sp.type ? { type: sp.type } : {}) },

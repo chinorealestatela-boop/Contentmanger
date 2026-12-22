@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { prisma } from "@/lib/prisma";
 import { SectionCard, EmptyRow } from "@/components/ui/SectionCard";
 import { AddStepForm } from "@/components/sequences/AddStepForm";
@@ -8,7 +8,7 @@ import { optionLabel, TASK_TYPES } from "@/lib/constants";
 
 export default async function SequenceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await requireScope();
+  blockFinanceManagerFromSales(await requireScope());
   const sequence = await prisma.followUpSequence.findUnique({
     where: { id },
     include: { steps: { orderBy: { order: "asc" } } },

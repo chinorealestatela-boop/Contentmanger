@@ -16,7 +16,7 @@ import {
   ScanLine,
   UserPlus2,
 } from "lucide-react";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { getDashboardMetrics, getActionCenter, getHotLeads, getUpcomingActivities } from "@/lib/queries/dashboard";
 import { getPaymentDashboardCounts, getPaymentFollowUps } from "@/lib/queries/payments";
 import { ensureFollowUpsFresh, getFollowUpsDueToday } from "@/lib/queries/followups";
@@ -30,6 +30,7 @@ import { prisma } from "@/lib/prisma";
 
 export default async function DashboardPage() {
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope); // sends Finance Manager to /finance-tracker instead — their dedicated home
   await ensureFollowUpsFresh();
   const [metrics, actionItems, hotLeads, upcoming, followUpsDueToday, user, paymentCounts, paymentFollowUps] = await Promise.all([
     getDashboardMetrics(scope),

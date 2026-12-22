@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Landmark, CheckCircle2, HelpCircle, Users } from "lucide-react";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { getFinancingApplications } from "@/lib/queries/financingApplications";
 import { FinancingApplicationRow } from "@/components/financing/FinancingApplicationRow";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ const STATUS_OPTIONS = [
 ] as const;
 
 export default async function FinancingApplicationsPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
-  await requireScope();
+  blockFinanceManagerFromSales(await requireScope());
   const sp = await searchParams;
   const status = STATUS_OPTIONS.find((s) => s.value === sp.status)?.value ?? "";
   const { items, counts } = await getFinancingApplications({ status: status || undefined, q: sp.q });

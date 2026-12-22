@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { listLostLeads } from "@/lib/queries/lostReactivation";
 import { prisma } from "@/lib/prisma";
 import { Avatar } from "@/components/ui/Avatar";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 export default async function LostLeadsPage({ searchParams }: { searchParams: Promise<{ reason?: string }> }) {
   const sp = await searchParams;
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const [leads, lostReasons] = await Promise.all([
     listLostLeads(scope, { lostReasonId: sp.reason }),
     prisma.lostReason.findMany({ orderBy: { order: "asc" } }),

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { getPipelineData } from "@/lib/queries/pipeline";
 import { KanbanBoard } from "@/components/pipeline/KanbanBoard";
 
 export default async function PipelinePage() {
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const { stages, leads } = await getPipelineData(scope);
 
   const cardData = leads.map((l) => {

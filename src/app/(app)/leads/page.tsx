@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus, Download, ScanLine } from "lucide-react";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { listLeads } from "@/lib/queries/leads";
 import { prisma } from "@/lib/prisma";
 import { LeadRow } from "@/components/leads/LeadRow";
@@ -17,6 +17,7 @@ export default async function LeadsPage({
 }) {
   const sp = await searchParams;
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const sort = sp.sort === "newest" ? "newest" : "score";
   const [{ leads, page, pageCount, total }, sources] = await Promise.all([
     listLeads(scope, {

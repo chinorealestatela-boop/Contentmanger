@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { getTasks, getTaskCounts, type TaskView } from "@/lib/queries/tasks";
 import { TaskRow } from "@/components/tasks/TaskRow";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ const VIEWS: { key: TaskView; label: string }[] = [
 export default async function TasksPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const sp = await searchParams;
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const view = (sp.view as TaskView) ?? "today";
   const [tasks, counts] = await Promise.all([getTasks(scope, view), getTaskCounts(scope)]);
 

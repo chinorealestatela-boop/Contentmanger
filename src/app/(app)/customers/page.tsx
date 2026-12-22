@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { listCustomers } from "@/lib/queries/customers";
 import { CustomerRow } from "@/components/customers/CustomerRow";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -15,6 +15,7 @@ export default async function CustomersPage({
 }) {
   const sp = await searchParams;
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const { customers, page, pageCount, total } = await listCustomers(scope, {
     q: sp.q,
     temperature: sp.temperature,

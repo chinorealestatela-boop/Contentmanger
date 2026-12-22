@@ -18,6 +18,7 @@ type Deal = {
   financeDownPayment: number | null;
   interestRate: number | null;
   loanTermMonths: number | null;
+  financeGross: number | null;
   submittedToLenderAt: Date | null;
   approvedByLenderAt: Date | null;
   lenderConditionsNotes: string | null;
@@ -40,6 +41,7 @@ export function DealInfoPanel({ deal, lenders, users, canManage }: { deal: Deal;
     { label: "Loan Term", value: deal.loanTermMonths != null ? `${deal.loanTermMonths} mo` : "—" },
     { label: "Submitted to Lender", value: deal.submittedToLenderAt ? formatDate(deal.submittedToLenderAt) : "—" },
     { label: "Approved by Lender", value: deal.approvedByLenderAt ? formatDate(deal.approvedByLenderAt) : "—" },
+    { label: "Finance Gross", value: deal.financeGross != null ? formatCurrency(deal.financeGross) : "—" },
   ];
 
   return (
@@ -109,6 +111,7 @@ function EditModal({ deal, lenders, users, onClose }: { deal: Deal; lenders: { i
           <div><label className="label">Down Payment</label><input name="financeDownPayment" type="number" step="0.01" defaultValue={deal.financeDownPayment ?? ""} className="input" /></div>
           <div><label className="label">Interest Rate (%)</label><input name="interestRate" type="number" step="0.01" defaultValue={deal.interestRate ?? ""} className="input" /></div>
           <div><label className="label">Loan Term (months)</label><input name="loanTermMonths" type="number" defaultValue={deal.loanTermMonths ?? ""} className="input" /></div>
+          <div><label className="label">Finance Gross (optional)</label><input name="financeGross" type="number" step="0.01" defaultValue={deal.financeGross ?? ""} className="input" /></div>
           <div><label className="label">Submitted to Lender</label><input name="submittedToLenderAt" type="date" defaultValue={dateStr(deal.submittedToLenderAt)} className="input" /></div>
           <div><label className="label">Approved by Lender</label><input name="approvedByLenderAt" type="date" defaultValue={dateStr(deal.approvedByLenderAt)} className="input" /></div>
         </div>

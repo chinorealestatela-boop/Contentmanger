@@ -21,6 +21,17 @@ export function leadScopeWhere(scope: Scope) {
   return scope.viewAll ? {} : { assigneeId: scope.userId };
 }
 
+/** Finance Manager gets an entirely separate, finance-only experience
+ * (sold deals, lenders, funding, payments — never unsold leads, the
+ * sales pipeline, or prospect data) — see the Finance Manager redesign.
+ * Call this at the very top of a sales-only page's Server Component,
+ * right after requireScope() and before any data is fetched, so a
+ * Finance Manager is redirected server-side before any sales-lead data
+ * is ever queried or sent to the client — not just a hidden nav link. */
+export function blockFinanceManagerFromSales(scope: Scope) {
+  if (scope.role === "FINANCE_MANAGER") redirect("/finance-tracker");
+}
+
 /** Requires an authenticated session (redirects to auto-login otherwise) and
  * resolves the current user's visibility scope from their role. */
 export async function requireScope(): Promise<Scope & { userName: string; roleId: string }> {

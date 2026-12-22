@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { NewLeadForm } from "@/components/leads/NewLeadForm";
 
 export default async function NewLeadPage() {
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const [sources, users, vehicles] = await Promise.all([
     prisma.leadSource.findMany({ where: { active: true }, orderBy: { order: "asc" } }),
     prisma.user.findMany({ where: { isActive: true }, orderBy: { firstName: "asc" } }),

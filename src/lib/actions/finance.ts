@@ -47,6 +47,7 @@ const dealInfoSchema = z.object({
   financeDownPayment: z.coerce.number().optional(),
   interestRate: z.coerce.number().optional(),
   loanTermMonths: z.coerce.number().int().optional(),
+  financeGross: z.coerce.number().optional(),
   submittedToLenderAt: z.string().optional(),
   approvedByLenderAt: z.string().optional(),
   lenderConditionsNotes: z.string().optional(),
@@ -81,6 +82,7 @@ export async function updateDealInfo(_prev: SimpleActionState, formData: FormDat
       financeDownPayment: d.financeDownPayment ?? null,
       interestRate: d.interestRate ?? null,
       loanTermMonths: d.loanTermMonths ?? null,
+      financeGross: d.financeGross ?? null,
       submittedToLenderAt: d.submittedToLenderAt ? new Date(d.submittedToLenderAt) : null,
       approvedByLenderAt: d.approvedByLenderAt ? new Date(d.approvedByLenderAt) : null,
       lenderConditionsNotes: d.lenderConditionsNotes || null,
@@ -116,7 +118,13 @@ export async function updateDealStatus(_prev: SimpleActionState, formData: FormD
   const sale = await prisma.sale.findUnique({ where: { id: parsed.data.saleId } });
   if (!sale) return { error: "That deal no longer exists." };
 
-  await prisma.sale.update({ where: { id: parsed.data.saleId }, data: { dealStatus: parsed.data.dealStatus } });
+  await prisma.sale.update({
+    where: { id: parsed.data.saleId },
+    data: {
+      dealStatus: parsed.data.dealStatus,
+      ...(parsed.data.dealStatus === "CONTRACT_SIGNED" ? { contractSignedAt: new Date() } : {}),
+    },
+  });
   const label = DEAL_STATUSES.find((s) => s.value === parsed.data.dealStatus)?.label ?? parsed.data.dealStatus;
   await logActivity({
     customerId: sale.customerId,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { prisma } from "@/lib/prisma";
 import { customerScopeWhere } from "@/lib/queries/scope";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -7,6 +7,7 @@ import { TradeStatusSelect } from "@/components/tradeins/TradeStatusSelect";
 
 export default async function TradeInsPage() {
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   const tradeIns = await prisma.tradeIn.findMany({
     where: { customer: customerScopeWhere(scope) },
     include: { customer: true },

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/Badge";
 import { SequenceToggle } from "@/components/sequences/SequenceToggle";
 
 export default async function FollowUpSequencesPage() {
-  await requireScope();
+  blockFinanceManagerFromSales(await requireScope());
   const sequences = await prisma.followUpSequence.findMany({
     include: { steps: true, _count: { select: { enrollments: { where: { status: "ACTIVE" } } } } },
     orderBy: { createdAt: "asc" },

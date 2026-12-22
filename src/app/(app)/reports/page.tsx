@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { getReportsData } from "@/lib/queries/reports";
 import { ReportStat } from "@/components/reports/ReportStat";
 import { SingleSeriesBarChart, CategoricalBarChart } from "@/components/reports/Charts";
@@ -24,6 +24,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   from.setDate(from.getDate() - rangeDays);
 
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope); // Finance Manager gets dedicated Finance Reports at /finance-tracker/reports instead
   const data = await getReportsData(scope, from, to);
 
   const vehicleNames = data.salesByVehicle.map((v) => v.name);

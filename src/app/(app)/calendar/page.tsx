@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { startOfDay, endOfDay, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addDays } from "date-fns";
-import { requireScope, listTeamUsers, customerScopeWhere } from "@/lib/queries/scope";
+import { requireScope, listTeamUsers, customerScopeWhere, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { ensureFollowUpsFresh } from "@/lib/queries/followups";
 import { getCalendarEvents, getPastEvents, type CalendarEvent } from "@/lib/queries/calendar";
 import { CalendarMonthView } from "@/components/calendar/CalendarMonthView";
@@ -65,6 +65,7 @@ export default async function CalendarPage({
   const sp = await searchParams;
   const category: Category = CATEGORIES.find((c) => c.value === sp.cat)?.value ?? "all";
   const scope = await requireScope();
+  blockFinanceManagerFromSales(scope);
   await ensureFollowUpsFresh();
 
   const [customers, vehicles, teamUsers] = await Promise.all([

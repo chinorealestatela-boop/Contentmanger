@@ -1,4 +1,4 @@
-import { requireScope } from "@/lib/queries/scope";
+import { requireScope, blockFinanceManagerFromSales } from "@/lib/queries/scope";
 import { prisma } from "@/lib/prisma";
 import { RuleToggle } from "@/components/automations/RuleToggle";
 import { RunChecksButton } from "@/components/automations/RunChecksButton";
@@ -8,7 +8,7 @@ import { optionLabel, TRIGGER_EVENTS } from "@/lib/constants";
 import { formatTimeAgo } from "@/lib/format";
 
 export default async function AutomationsPage() {
-  await requireScope();
+  blockFinanceManagerFromSales(await requireScope());
   const [rules, recentRuns] = await Promise.all([
     prisma.automationRule.findMany({ orderBy: { order: "asc" } }),
     prisma.automationRun.findMany({ orderBy: { createdAt: "desc" }, take: 20, include: { rule: true } }),
